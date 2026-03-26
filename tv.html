@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>国内电视直播</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;color:#fff;font-family:Arial;padding:10px}
+.title{text-align:center;margin:12px 0;font-size:20px}
+.cat{margin:10px 0 6px;color:#ffaa00}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.btn{padding:9px;background:#222;color:#fff;border:none;border-radius:6px;cursor:pointer}
+.btn:hover{background:#007bff}
+#video{width:100%;height:auto;background:#000;margin-top:10px;border-radius:8px}
+#tip{text-align:center;color:#ccc;margin-top:8px;font-size:14px}
+</style>
+</head>
+
+<body>
+<div class="title">国内电视直播</div>
+<div id="tip">提示：海外观看必须开启回国加速器</div>
+
+<div class="cat">📺 央视（双源自动切换）</div>
+<div class="grid">
+<button class="btn" data-name="CCTV1" data-urls='["https://cctvalih5ca.v.myalicdn.com/live/cctv1_2/index.m3u8","http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226001/index.m3u8"]'>CCTV1</button>
+<button class="btn" data-name="CCTV4" data-urls='["https://cctvalih5ca.v.myalicdn.com/live/cctv4_2/index.m3u8","http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226004/index.m3u8"]'>CCTV4</button>
+<button class="btn" data-name="CCTV5" data-urls='["https://cctvalih5ca.v.myalicdn.com/live/cctv5_2/index.m3u8","http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226005/index.m3u8"]'>CCTV5</button>
+<button class="btn" data-name="CCTV6" data-urls='["https://cctvalih5ca.v.myalicdn.com/live/cctv6_2/index.m3u8","http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226006/index.m3u8"]'>CCTV6</button>
+<button class="btn" data-name="CCTV13" data-urls='["https://cctvalih5ca.v.myalicdn.com/live/cctv13_2/index.m3u8","http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226013/index.m3u8"]'>CCTV13</button>
+</div>
+
+<div class="cat">📡 卫视（双源自动切换）</div>
+<div class="grid">
+<button class="btn" data-name="湖南卫视" data-urls='["http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226016/index.m3u8","https://cctvalih5ca.v.myalicdn.com/live/hunan_2/index.m3u8"]'>湖南卫视</button>
+<button class="btn" data-name="浙江卫视" data-urls='["http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225588/index.m3u8","https://cctvalih5ca.v.myalicdn.com/live/zhejiang_2/index.m3u8"]'>浙江卫视</button>
+<button class="btn" data-name="东方卫视" data-urls='["http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226428/index.m3u8","https://cctvalih5ca.v.myalicdn.com/live/dongfang_2/index.m3u8"]'>东方卫视</button>
+<button class="btn" data-name="江苏卫视" data-urls='["http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221226021/index.m3u8","https://cctvalih5ca.v.myalicdn.com/live/jiangsu_2/index.m3u8"]'>江苏卫视</button>
+<button class="btn" data-name="广东卫视" data-urls='["http://ottrrs.hl.chinamobile.com/PLTV/88888888/224/3221225601/index.m3u8","https://cctvalih5ca.v.myalicdn.com/live/guangdong_2/index.m3u8"]'>广东卫视</button>
+</div>
+
+<video id="video" controls muted playsinline></video>
+
+<script>
+const video = document.getElementById('video');
+const tip = document.getElementById('tip');
+let currentUrls = [];
+let currentIndex = 0;
+let currentName = '';
+
+async function playIndex(i) {
+  if (i >= currentUrls.length) {
+    tip.textContent = '全部源失效，请换频道';
+    alert('播放失败：所有源都失效');
+    return;
+  }
+  tip.textContent = `正在尝试第${i+1}个源...`;
+  video.src = currentUrls[i];
+  try {
+    await video.play();
+    tip.textContent = `✅ 正在播放：${currentName}`;
+  } catch (e) {
+    playIndex(i+1);
+  }
+}
+
+document.querySelectorAll('.btn').forEach(b => {
+  b.onclick = () => {
+    currentName = b.dataset.name;
+    currentUrls = JSON.parse(b.dataset.urls);
+    playIndex(0);
+  };
+});
+
+video.onerror = () => {
+  tip.textContent = '主源失效，正在切备用源...';
+  playIndex(currentIndex+1);
+};
+</script>
+</body>
+</html>
+
